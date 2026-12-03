@@ -56,6 +56,14 @@ def list_rows(table: str, limit: int = 1000, user: User = Depends(admin_only)):
     return run(lambda: db().table(table).select(SELECTS.get(table, "*"))
                .order("id", desc=True).limit(min(limit, 5000)).execute().data)
 
+@router.get("/tables/{table}/{rid}")
+def get_row(table: str, rid: int, user: User = Depends(admin_only)):
+    check_table(table)
+    row = one(run(lambda: db().table(table).select(SELECTS.get(table, "*"))
+                  .eq("id", rid).execute().data))
+    if not row:
+        raise HTTPException(404, "Data tidak ditemukan")
+    return row
 
 @router.post("/tables/{table}")
 def create_row(table: str, body: dict, user: User = Depends(admin_only)):
